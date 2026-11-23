@@ -1,0 +1,11 @@
+--- a/commands/harden-for-deploy.md	2026-11-23 13:51:50.962484668 +0000
++++ b/commands/harden-for-deploy.md	2026-11-23 13:51:51.012568039 +0000
+@@ -62,7 +62,7 @@
+ 
+ **Default step order:** secrets → auth → deps → licenses → config → lint → tests → observability → review
+ 
+-**Step 9 — `review` (built-in reviewers).** Run `/security-review` on the pending changes, then `/code-review high` on the same diff (`/code-review high --max-findings all` when this is a first public release). Neither writes a plan file: save their findings to `.claude/plans/harden-review-<ts>.md` yourself. If there is no pending diff (clean tree), record "Review: no pending diff" and don't count it as a skipped step. `/ultrareview` (cloud multi-agent review that verifies each bug; shows its USD cost before starting) is an option for a release branch; name it in the report, never run it from here. `--fix` doesn't propagate to this step.
++**Step 9 — `review` (built-in reviewers).** Run `/security-review` on the pending changes, then `/code-review high` on the same diff (`/code-review high --max-findings all` when this is a first public release). Neither writes a plan file: save their findings to `.claude/plans/harden-review-<ts>.md` yourself, grouped by the labels `/code-review` now gives each finding (Important, Pre-existing, Nit); only Important findings go to the stop-the-line list. `/code-review` reports bugs and CLAUDE.md violations only, and with no target it reviews the whole branch against the default branch, so committed-but-unmerged work is covered too. Record "Review: no pending diff" (not a skipped step) only when the tree is clean AND the branch has no commits ahead of the default branch. `/ultrareview` (cloud multi-agent review that verifies each bug; shows its USD cost before starting) is an option for a release branch; name it in the report, never run it from here. `--fix` doesn't propagate to this step.
+ 
+ `lint` runs before `tests` on purpose: static analysis is cheap and fails fast, so a repo that can't pass its own declared lint gate surfaces that before the test suite spends minutes proving it.
+ 

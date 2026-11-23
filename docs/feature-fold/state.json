@@ -1,5 +1,5 @@
 {
-  "last_version_seen": "2.1.325",
+  "last_version_seen": "2.1.330",
   "applied_through": "2.1.316",
   "runs": [
     {
@@ -41,6 +41,14 @@
       "cards": 3,
       "patches": 1,
       "pricing_pr": "https://github.com/jchigg2000-git/claude-code-log/pull/24"
+    },
+    {
+      "date": "2026-11-23",
+      "from": "2.1.325",
+      "to": "2.1.330",
+      "cards": 4,
+      "patches": 2,
+      "pricing_pr": null
     }
   ]
 }
