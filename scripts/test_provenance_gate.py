@@ -1,7 +1,8 @@
 """Regression tests: a path in .provenance/not-first-party.txt stays out, even if allowlisted;
 an unlisted commands/ or skills/ path is blocked; the real tracked tree passes `--all`; each
 content rule fires on a minimal sample and not on a clean one; waivers, the SELF_PATHS exemption
-and the structure rules behave; and the module docstring counts its own layers right.
+and the structure rules behave; every real waiver names a tracked file and still suppresses a
+hit; and the module docstring counts its own layers right.
 
     python3 -m unittest scripts/test_provenance_gate.py
 """
@@ -175,6 +176,56 @@ class Structure(unittest.TestCase):
         self.assertEqual([(f.severity, f.rule, f.path) for f in findings],
                          [("warn", "fat-skill-tree", "skills/big/")])
         self.assertEqual(gate.scan_structure(over, {("skills/big/", "fat-skill-tree")}), [])
+
+
+def waiver_problems(exceptions_file):
+    """Each waiver must name a tracked file and still suppress a real hit there.
+
+    A dead waiver is the allowlist's dead-entry problem again: it pre-approves a rule
+    break at a path a later sync could land at unreviewed. Reasons name the pattern,
+    never a line number, because line numbers rot the moment the file is edited.
+    """
+    tracked = set(subprocess.run(
+        ["git", "-C", str(gate.REPO_ROOT), "ls-files"],
+        capture_output=True, text=True, check=True).stdout.splitlines())
+    content_rules = {r for r, _, _, _ in gate.CONTENT_RULES}
+    with mock.patch.object(gate, "EXCEPTIONS", exceptions_file):
+        waivers = gate.load_exceptions()
+        lines = gate.read_list(exceptions_file)
+    problems = []
+    for line in lines:
+        reason = [f for f in re.split(r"\t+|\s{2,}", line) if f.strip()][2:]
+        if re.search(r"\bline \d+\b", " ".join(reason)):
+            problems.append(f"reason cites a line number: {line}")
+    for path, rule in sorted(waivers):
+        if path not in tracked or not (gate.REPO_ROOT / path).is_file():
+            problems.append(f"{path}: not a tracked file")
+            continue
+        if rule == "bundled-package-file":
+            if Path(path).name.lower() not in gate.BUNDLED_FILE_NAMES:
+                problems.append(f"{path}: {rule} waiver, but the name is not a bundled file")
+            continue
+        if rule != "*" and rule not in content_rules:
+            problems.append(f"{path}: unknown rule {rule}")
+            continue
+        findings = gate.scan_content(path, gate.read_text(path) or "", waivers - {(path, rule)})
+        fired = {f.rule for f in findings}
+        if (rule == "*" and not fired) or (rule != "*" and rule not in fired):
+            problems.append(f"{path}: {rule} waiver suppresses nothing")
+    return problems
+
+
+class Waivers(unittest.TestCase):
+    def test_every_waiver_is_live(self):
+        self.assertEqual(waiver_problems(gate.EXCEPTIONS), [])
+
+    def test_waiver_at_a_missing_path_is_caught(self):
+        text = gate.EXCEPTIONS.read_text(encoding="utf-8")
+        self.assertIn("\nREADME.md\t", text)
+        with tempfile.TemporaryDirectory() as tmp:
+            moved = Path(tmp) / "exceptions.txt"
+            moved.write_text(text.replace("\nREADME.md\t", "\nREADME-gone.md\t"))
+            self.assertEqual(waiver_problems(moved), ["README-gone.md: not a tracked file"])
 
 
 class Docstring(unittest.TestCase):
