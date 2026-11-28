@@ -1,4 +1,6 @@
-"""Regression test: the README catalog uses plain summaries, not the descriptions Claude reads.
+"""Regression tests: the README catalog uses plain summaries, not the descriptions Claude reads;
+frontmatter block scalars fold to one line; the first-sentence fallback cuts trigger text and
+caps length; table cells are escaped; and missing markers or an unknown group are errors.
 
     python3 -m unittest scripts/test_gen_readme.py
 """
@@ -58,6 +60,56 @@ class Catalog(unittest.TestCase):
         out, missing = gen.render(readme, gen.REPO_ROOT)
         self.assertEqual(missing, [])
         self.assertNotIn("Not yet summarized", out)
+
+
+class Frontmatter(unittest.TestCase):
+    def test_block_scalars_fold_and_stop_at_the_next_key(self):
+        text = ("---\nname: x\ndescription: >\n  Line one\n\n  line two.\nnote: |-\n"
+                "  keep\n    this\nlast: 'quoted'\ntitle: \"dq\"\n---\nbody line\n")
+        fm, body = gen.parse_frontmatter(text)
+        self.assertEqual(fm, {"name": "x", "description": "Line one line two.",
+                              "note": "keep this", "last": "quoted", "title": "dq"})
+        self.assertEqual(body, "body line")
+
+    def test_no_frontmatter_returns_text_unchanged(self):
+        text = "# Title\n\nname: not frontmatter\n"
+        self.assertEqual(gen.parse_frontmatter(text), ({}, text))
+
+
+class Fallback(unittest.TestCase):
+    def test_first_sentence_drops_trigger_text_and_caps_length(self):
+        self.assertEqual(gen.first_sentence("Ships the tree. More detail. Fire on `/shipit`."),
+                         "Ships the tree.")
+        self.assertEqual(gen.first_sentence("Ships the tree Fire on `/shipit`. Then more."),
+                         "Ships the tree")
+        long = gen.first_sentence("word " * 60)
+        self.assertEqual(len(long), 200)
+        self.assertTrue(long.endswith("…"))
+
+    def test_cell_escapes_pipes_and_newlines(self):
+        self.assertEqual(gen.cell(" a | b\nc "), "a \\| b c")
+
+
+class Markers(unittest.TestCase):
+    def test_missing_markers_exit(self):
+        with self.assertRaises(SystemExit) as ctx:
+            gen.replace_between("# no markers\n", "catalog", "x")
+        self.assertIn("BEGIN:catalog", str(ctx.exception))
+
+    def test_text_outside_markers_is_byte_identical(self):
+        head = "# T\r\n  trailing  \n\n<!-- BEGIN:catalog -->"
+        tail = "<!-- END:catalog -->\n\n## License\t\n\n"
+        out = gen.replace_between(head + "\nold row\n" + tail, "catalog", "NEW")
+        self.assertEqual(out, head + "\nNEW\n" + tail)
+
+    def test_unknown_group_is_an_error(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make_repo(root, {"commands/shipit": {"group": "nope", "summary": "Commits."}})
+            with self.assertRaises(SystemExit) as ctx:
+                gen.render(README, root)
+        self.assertIn("unknown group", str(ctx.exception))
+        self.assertIn("commands/shipit", str(ctx.exception))
 
 
 if __name__ == "__main__":
