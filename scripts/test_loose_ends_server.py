@@ -1,5 +1,5 @@
 """Regression tests for mcp-servers/loose-ends/server.py: the summary counts unmerged
-branches.
+branches, and the parsers (memory repos tag, report sections, TODO scan) follow their rules.
 
     python3 -m unittest scripts/test_loose_ends_server.py
 
@@ -70,6 +70,58 @@ class Summary(LooseEndsBase):
         for gone in ("env drift", "README commands", "unpushed"):
             self.assertNotIn(gone, desc)
         self.assertIn("unmerged branches", desc)
+
+
+class MemoryHits(LooseEndsBase):
+    def write(self, name, text):
+        (self.mem / f"{name}.md").write_text(text)
+
+    def names(self):
+        return {h["name"] for h in srv.memory_hits("widget")}
+
+    def test_tag_excluding_repo_wins_over_body(self):
+        self.write("other", "---\nrepos: [gadget]\n---\nwidget is mentioned here\n")
+        self.assertNotIn("other", self.names())
+
+    def test_empty_tag_is_global(self):
+        self.write("global", "---\nrepos: []\n---\nwidget everywhere\n")
+        self.assertNotIn("global", self.names())
+
+    def test_untagged_whole_word_only(self):
+        self.write("whole", "Fix the widget build.\n")
+        self.write("substr", "All the widgets are fine.\n")
+        self.write("MEMORY", "widget index line\n")
+        self.assertEqual(self.names(), {"whole"})
+
+
+class Reports(LooseEndsBase):
+    def test_report_line_and_indented_follow_up(self):
+        srv.HYGIENE_REPORT.write_text(
+            "# Report\n\n## Broken links (2)\n\n- **gadget** bad link\n"
+            "## Stale docs (1)\n\n- **widget** README is stale\n  run: /update-docs\n"
+            "- **other** thing\n")
+        sections = srv._parse_report_for_repo(srv.HYGIENE_REPORT, "widget")
+        self.assertEqual(sections, {
+            "Stale docs (1)": ["- **widget** README is stale", "run: /update-docs"]})
+
+    def test_sysdoc_stale_section(self):
+        srv.SYSDOC_REPORT.write_text("## Stale (1)\n\n- **widget** 40 commits behind\n")
+        self.assertEqual(srv.sysdoc_status("widget")["status"], "stale")
+
+
+class TodoMarkers(LooseEndsBase):
+    def test_branch_diff_source_only(self):
+        repo = self.make_repo()
+        git(repo, "checkout", "-q", "-b", "feature")
+        (repo / "new.py").write_text("x = 1\n# TODO: x\n")
+        (repo / "notes.md").write_text("TODO: write docs\n")
+        git(repo, "add", ".")
+        git(repo, "commit", "-q", "--no-verify", "-m", "work")
+
+        todos = srv.todo_markers(repo)
+        self.assertEqual(todos["count"], 1)
+        self.assertEqual(todos["sample"][0]["file"], "new.py")
+        self.assertEqual(todos["sample"][0]["text"], "x")
 
 
 if __name__ == "__main__":
