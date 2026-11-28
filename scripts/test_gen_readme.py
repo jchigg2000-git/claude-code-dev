@@ -53,6 +53,12 @@ class Catalog(unittest.TestCase):
                 gen.render(README, root)
         self.assertIn("commands/gone", str(ctx.exception))
 
+    def test_real_repo_catalog_summarizes_every_entry(self):
+        readme = (gen.REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        out, missing = gen.render(readme, gen.REPO_ROOT)
+        self.assertEqual(missing, [])
+        self.assertNotIn("Not yet summarized", out)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -44,12 +44,11 @@ Grouped by what you'd use it for. Commands and skills both run as `/name`.
 - [Weekly sweeps across your repos](#weekly-sweeps-across-your-repos) (11)
 - [Docs and diagrams](#docs-and-diagrams) (7)
 - [Pages and UI polish](#pages-and-ui-polish) (6)
-- [Build features and tests](#build-features-and-tests) (4)
+- [Build features and tests](#build-features-and-tests) (5)
 - [App building blocks](#app-building-blocks) (4)
 - [Hand a repo to another team](#hand-a-repo-to-another-team) (2)
-- [Your Claude setup](#your-claude-setup) (7)
+- [Your Claude setup](#your-claude-setup) (8)
 - [MCP servers](#mcp-servers) (2)
-- [Not yet summarized](#not-yet-summarized) (2)
 
 ### Ship and save work
 
@@ -162,6 +161,7 @@ Plan and build new work, with tests.
 | [`/ratchet-up`](commands/ratchet-up.md) | command | Builds two competing versions of a feature, scores them, and ships the winner only if it beats the current best. |
 | [`self-improve-loop`](skills/self-improve-loop/SKILL.md) | skill | Works on one repo for up to four hours, finding security, speed, UI and code-quality fixes and shipping them one at a time. |
 | [`/generate-test-suite`](commands/generate-test-suite.md) | command | Writes a focused set of tests for the parts of the repo that matter most, then checks the UI still works. |
+| [`verify`](skills/verify/SKILL.md) | skill | Runs the repo's own quick checks (lint, type checks, unit tests) before a commit and stops if any fail. |
 
 ### App building blocks
 
@@ -195,6 +195,7 @@ For the Claude Code setup itself and the Mac it runs on.
 | [`/harness-audit`](commands/harness-audit.md) | command | Monthly tidy of your Claude commands and skills: removes empty and duplicate files and merges near-duplicates, with backups. |
 | [`/harvestccskills`](commands/harvestccskills.md) | command | Builds a database of the skills and work in your Claude history, for a portfolio or résumé. |
 | [`/sync-claude-slash`](commands/sync-claude-slash.md) | command | Copies your live Claude commands and skills into this repo so they're versioned and published. |
+| [`fold-features`](skills/fold-features/SKILL.md) | skill | Walks you through the weekly report on new Claude Code features and applies the changes you approve to your setup. |
 | [`machine-health`](skills/machine-health/SKILL.md) | skill | For when this Mac is slow or out of memory: finds what's hogging it, safely stops idle things, and leaves a watchdog running. |
 
 ### MCP servers
@@ -205,15 +206,6 @@ Small local servers that give Claude extra tools. Setup is in [mcp-servers/READM
 |---|---|---|
 | [`port-registry`](mcp-servers/port-registry/) | MCP server | Hands each new project a free network port and records it, so two local apps never fight over one. |
 | [`loose-ends`](mcp-servers/loose-ends/) | MCP server | Gives Claude a quick digest of what's unfinished in a repo: uncommitted work, TODOs, stale docs, open backlog items. |
-
-### Not yet summarized
-
-New arrivals with no plain summary in `docs/readme-catalog.json` yet; the text is the first sentence of the description Claude reads.
-
-| Name | Kind | What it does |
-|---|---|---|
-| [`fold-features`](skills/fold-features/SKILL.md) | skill | Apply the feature-fold scout's newest report to the live harness. |
-| [`verify`](skills/verify/SKILL.md) | skill | Run this repo's own fast checks (lint, typecheck, unit tests) and stop on red. |
 <!-- END:catalog -->
 
 ## Conventions
