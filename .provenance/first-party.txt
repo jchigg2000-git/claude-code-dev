@@ -139,7 +139,6 @@ skills/prep-integration/SKILL.md
 skills/prompt-improver/SKILL.md
 skills/security-sweep/SKILL.md
 skills/self-improve-loop/SKILL.md
-skills/shipit/SKILL.md
 skills/shipit/SKILL.md.disabled
 skills/shipit/doc-hygiene-sweep.py
 skills/shipit/hygiene-check.py

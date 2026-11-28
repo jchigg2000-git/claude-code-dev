@@ -9,6 +9,7 @@ and the structure rules behave; and the module docstring counts its own layers r
 import importlib.util
 import io
 import re
+import subprocess
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -75,6 +76,16 @@ class Allowlist(unittest.TestCase):
             rc = gate.main()
         self.assertEqual(rc, 0, err.getvalue())
         self.assertNotIn("BLOCKED", err.getvalue())
+
+    def test_every_allowlisted_path_exists(self):
+        # A dead entry pre-approves a path a later sync could land at unreviewed.
+        # read_list skips blank and comment lines.
+        tracked = set(subprocess.run(
+            ["git", "-C", str(gate.REPO_ROOT), "ls-files"],
+            capture_output=True, text=True, check=True).stdout.splitlines())
+        dead = [p for p in gate.read_list(gate.ALLOWLIST)
+                if p not in tracked and not (gate.REPO_ROOT / p).exists()]
+        self.assertEqual(dead, [], "allowlisted but absent; remove or re-attest")
 
 
 # The gate scans scripts/ with the content rules too, so every sample is glued together from
