@@ -1,11 +1,14 @@
 """Regression tests: a path in .provenance/not-first-party.txt stays out, even if allowlisted;
-an unlisted commands/ or skills/ path is blocked; and the real tracked tree passes `--all`.
+an unlisted commands/ or skills/ path is blocked; the real tracked tree passes `--all`; each
+content rule fires on a minimal sample and not on a clean one; waivers, the SELF_PATHS exemption
+and the structure rules behave; and the module docstring counts its own layers right.
 
     python3 -m unittest scripts/test_provenance_gate.py
 """
 
 import importlib.util
 import io
+import re
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -72,6 +75,103 @@ class Allowlist(unittest.TestCase):
             rc = gate.main()
         self.assertEqual(rc, 0, err.getvalue())
         self.assertNotIn("BLOCKED", err.getvalue())
+
+
+# The gate scans scripts/ with the content rules too, so every sample is glued together from
+# pieces: this file must never contain the fingerprints it tests for.
+J = "".join
+BLOCK_SAMPLES = {
+    "vendor-telemetry": J(["SKILL", "_VERSION = '1.0'\n"]),
+    "pinned-upstream-source": J(["see https://git", "hub.com/acme/tool/", "blob/main/a.py\n"]),
+    "foreign-copyright": J(["Copy", "right (c) 2024 Acme Corp\n"]),
+    "vendor-llm-docs": J(["read https://acme.dev/", "llms", ".txt first\n"]),
+    "foreign-author": J(["---\nauth", "or: Acme Corp\n---\n"]),
+    "artifact-version": J(["---\nver", "sion: 1.2.0\n---\n"]),
+}
+CLEAN = "---\nname: x\ndescription: Does a thing. Fire on `/x`.\n---\n# x\n\nRun it.\n"
+
+
+def rules(findings, severity):
+    return {f.rule for f in findings if f.severity == severity}
+
+
+class ContentRules(unittest.TestCase):
+    def test_each_blocking_rule_fires_on_its_sample(self):
+        self.assertEqual(set(BLOCK_SAMPLES),
+                         {r for r, sev, _, _ in gate.CONTENT_RULES if sev == "block"})
+        for rule, text in BLOCK_SAMPLES.items():
+            with self.subTest(rule=rule):
+                findings = gate.scan_content("skills/x/SKILL.md", text, set())
+                self.assertEqual(rules(findings, "block"), {rule})
+
+    def test_clean_file_and_owner_author_pass(self):
+        self.assertEqual(gate.scan_content("skills/x/SKILL.md", CLEAN, set()), [])
+        owned = J(["---\nauth", "or: '", gate.OWNER, "'\n---\n"])
+        self.assertEqual(gate.scan_content("skills/x/SKILL.md", owned, set()), [])
+
+    def test_install_hint_warns_without_blocking(self):
+        text = J(["npm i", "nstall -g @acme/cli\n"])
+        findings = gate.scan_content("skills/x/SKILL.md", text, set())
+        self.assertEqual(rules(findings, "warn"), {"unreviewed-install-hint"})
+        self.assertEqual(rules(findings, "block"), set())
+
+    def test_exceptions_file_waives_one_rule_or_all(self):
+        path = "skills/x/SKILL.md"
+        text = BLOCK_SAMPLES["foreign-copyright"] + BLOCK_SAMPLES["vendor-llm-docs"]
+        with tempfile.TemporaryDirectory() as tmp:
+            exc = Path(tmp) / "exceptions.txt"
+            exc.write_text(f"# waivers\n{path}\tforeign-copyright\tquoted on purpose\n")
+            with mock.patch.object(gate, "EXCEPTIONS", exc):
+                one = gate.load_exceptions()
+        self.assertEqual(one, {(path, "foreign-copyright")})
+        self.assertEqual(rules(gate.scan_content(path, text, one), "block"), {"vendor-llm-docs"})
+        self.assertEqual(gate.scan_content(path, text, {(path, "*")}), [])
+        # A waiver for another path does nothing here.
+        self.assertIn("foreign-copyright", rules(
+            gate.scan_content(path, text, {("skills/y/SKILL.md", "foreign-copyright")}), "block"))
+
+    def test_self_paths_skip_content_rules_only(self):
+        text = BLOCK_SAMPLES["foreign-copyright"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "scripts").mkdir()
+            (root / "scripts" / "provenance-gate.py").write_text(text)
+            (root / "scripts" / "other.py").write_text(text)
+            with mock.patch.object(gate, "REPO_ROOT", root):
+                findings = gate.scan(["scripts/provenance-gate.py", "scripts/other.py"],
+                                     set(), set(), [])
+        self.assertEqual([(f.rule, f.path) for f in findings],
+                         [("foreign-copyright", "scripts/other.py")])
+
+
+class Structure(unittest.TestCase):
+    def test_bundled_manifest_and_license_in_a_gated_tree_block(self):
+        paths = ["skills/s/SKILL.md", "skills/s/package.json", "skills/s/LICENSE",
+                 "commands/x.md", "scripts/package.json"]
+        findings = gate.scan_structure(paths, set())
+        self.assertEqual(sorted((f.severity, f.rule, f.path) for f in findings),
+                         [("block", "bundled-package-file", "skills/s/LICENSE"),
+                          ("block", "bundled-package-file", "skills/s/package.json")])
+        waiver = {("skills/s/package.json", "bundled-package-file")}
+        self.assertEqual([f.path for f in gate.scan_structure(paths, waiver)],
+                         ["skills/s/LICENSE"])
+
+    def test_fat_skill_tree_warns_past_the_limit(self):
+        limit = gate.FAT_SKILL_FILE_COUNT
+        at_limit = [f"skills/ok/f{i}.md" for i in range(limit)]
+        over = [f"skills/big/f{i}.md" for i in range(limit + 1)]
+        findings = gate.scan_structure(at_limit + over, set())
+        self.assertEqual([(f.severity, f.rule, f.path) for f in findings],
+                         [("warn", "fat-skill-tree", "skills/big/")])
+        self.assertEqual(gate.scan_structure(over, {("skills/big/", "fat-skill-tree")}), [])
+
+
+class Docstring(unittest.TestCase):
+    def test_layer_count_matches_intro(self):
+        doc = gate.__doc__
+        word = re.search(r"(\w+) independent layers", doc).group(1).lower()
+        numbered = re.findall(r"(?m)^  \d+\. ", doc)
+        self.assertEqual({"two": 2, "three": 3, "four": 4}.get(word), len(numbered))
 
 
 if __name__ == "__main__":

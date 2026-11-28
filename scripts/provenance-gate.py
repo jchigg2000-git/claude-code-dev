@@ -10,7 +10,7 @@ tree there). A prompt-level "don't sync that one" rule cannot defend this,
 because the sync command itself gets overwritten by the next sync. So the
 defense is a script plus a pre-commit hook.
 
-Two independent layers, because they fail differently:
+Three independent layers, because they fail differently:
 
   1. PATH ALLOWLIST (`.provenance/first-party.txt`) — deny by default. Every
      tracked path under `commands/` and `skills/` must be listed. Anything
