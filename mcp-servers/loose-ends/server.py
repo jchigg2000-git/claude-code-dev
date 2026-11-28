@@ -286,8 +286,8 @@ def get_loose_ends(repo_path=None):
         buckets += sum(1 for v in hyg.values() if v)
     if sd and sd.get("status") in ("missing", "stale", "untracked_on_disk"):
         buckets += 1
-    if git.get("unpushed_branches"):
-        buckets += len(git["unpushed_branches"])
+    if git.get("unmerged_branches"):
+        buckets += git["unmerged_branches"]["count"]
     if todos:
         buckets += 1
     if irepo:
@@ -304,12 +304,13 @@ TOOLS = [
     {
         "name": "get_loose_ends",
         "description": (
-            "Return a compact digest of loose ends for a repo: env drift, "
-            "broken README commands, stale or missing system-design docs, "
-            "in-repo backlog docs (LOW_HANGING_FRUIT.md, ROADMAP.md, TODO.md), "
-            "TODO/FIXME markers introduced in the current branch, unpushed "
-            "branches and uncommitted changes, and auto-memory entries that "
-            "reference this repo. CALL THIS when the user enters a repo for "
+            "Return a compact digest of loose ends for a repo: unmerged "
+            "branches (work not on origin/main) and uncommitted changes, "
+            "doc-hygiene report hits, sysdoc report hits (stale, missing or "
+            "untracked system-design docs), in-repo backlog docs "
+            "(LOW_HANGING_FRUIT.md, ROADMAP.md, TODO.md), TODO/FIXME markers "
+            "in files the current branch changed, and auto-memory entries "
+            "that reference this repo. CALL THIS when the user enters a repo for "
             "the first time in a session, mentions a specific repo by name, "
             "or asks 'what's the state' / 'what needs attention' / 'what's "
             "left to do here'. Repo defaults to cwd if omitted. Empty "
