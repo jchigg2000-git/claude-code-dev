@@ -78,6 +78,7 @@
     "commands/ratchet-up": {"group": "build", "summary": "Builds two competing versions of a feature, scores them, and ships the winner only if it beats the current best."},
     "skills/self-improve-loop": {"group": "build", "summary": "Works on one repo for up to four hours, finding security, speed, UI and code-quality fixes and shipping them one at a time."},
     "commands/generate-test-suite": {"group": "build", "summary": "Writes a focused set of tests for the parts of the repo that matter most, then checks the UI still works."},
+    "skills/verify": {"group": "build", "summary": "Runs the repo's own quick checks (lint, type checks, unit tests) before a commit and stops if any fail."},
 
     "skills/apply-auth-pattern": {"group": "patterns", "summary": "Adds login: accounts, sessions, viewer and admin roles, rate-limited sign-in, and an audit log."},
     "skills/apply-observability": {"group": "patterns", "summary": "Adds an admin page showing what the app is doing: events, logins, response times and AI token costs."},
@@ -93,6 +94,7 @@
     "commands/harness-audit": {"group": "setup", "summary": "Monthly tidy of your Claude commands and skills: removes empty and duplicate files and merges near-duplicates, with backups."},
     "commands/harvestccskills": {"group": "setup", "summary": "Builds a database of the skills and work in your Claude history, for a portfolio or résumé."},
     "commands/sync-claude-slash": {"group": "setup", "summary": "Copies your live Claude commands and skills into this repo so they're versioned and published."},
+    "skills/fold-features": {"group": "setup", "summary": "Walks you through the weekly report on new Claude Code features and applies the changes you approve to your setup."},
     "skills/machine-health": {"group": "setup", "summary": "For when this Mac is slow or out of memory: finds what's hogging it, safely stops idle things, and leaves a watchdog running."},
 
     "mcp/port-registry": {"group": "mcp", "summary": "Hands each new project a free network port and records it, so two local apps never fight over one."},

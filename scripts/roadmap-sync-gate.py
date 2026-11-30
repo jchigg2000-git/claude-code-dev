@@ -91,10 +91,10 @@ def check():
 
     return (
         "%d source file(s) changed and %s did not — %s.\n"
-        "          A finished unit of work replaces §0's '▶ RESUME HERE' block and deletes\n"
-        "          what it closed. If this is a mid-unit run rather than a finished one, run it\n"
+        "          A finished unit of work deletes what it closed from %s (closure is\n"
+        "          deletion). If this is a mid-unit run rather than a finished one, run it\n"
         "          again with %s=1."
-        % (len(touched), DOC, ", ".join(shown), SKIP_ENV)
+        % (len(touched), DOC, ", ".join(shown), DOC, SKIP_ENV)
     )
 
 
