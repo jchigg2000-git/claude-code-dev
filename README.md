@@ -38,7 +38,7 @@ Grouped by what you'd use it for. Commands and skills both run as `/name`.
 **At a glance:**
 
 - [Ship and save work](#ship-and-save-work) (4)
-- [Plan and pick work back up](#plan-and-pick-work-back-up) (7)
+- [Plan and pick work back up](#plan-and-pick-work-back-up) (8)
 - [Deploy hardening](#deploy-hardening) (10)
 - [Repo health and cleanup](#repo-health-and-cleanup) (7)
 - [Weekly sweeps across your repos](#weekly-sweeps-across-your-repos) (11)
@@ -74,6 +74,7 @@ Know what's left, what's next, and what's waiting on you.
 | [`/pathfinder`](commands/pathfinder.md) | command | Suggests a ranked list of features worth adding, each backed by evidence from the code. Changes nothing. |
 | [`build-status`](skills/build-status/SKILL.md) | skill | A live page in your browser showing how a build is going: steps done and left, recent commits, test status, findings, and questions for you. |
 | [`lead-keeper`](skills/lead-keeper/SKILL.md) | skill | One session that watches every build-status page on this Mac, passes your messages to each build and brings their replies back. |
+| [`stay-alert`](skills/stay-alert/SKILL.md) | skill | Keeps a session awake until a time you choose, waking it every so often on a free background timer to check that work is still moving. |
 
 ### Deploy hardening
 

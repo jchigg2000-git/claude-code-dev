@@ -27,6 +27,7 @@
     "commands/pathfinder": {"group": "resume", "summary": "Suggests a ranked list of features worth adding, each backed by evidence from the code. Changes nothing."},
     "skills/build-status": {"group": "resume", "summary": "A live page in your browser showing how a build is going: steps done and left, recent commits, test status, findings, and questions for you."},
     "skills/lead-keeper": {"group": "resume", "summary": "One session that watches every build-status page on this Mac, passes your messages to each build and brings their replies back."},
+    "skills/stay-alert": {"group": "resume", "summary": "Keeps a session awake until a time you choose, waking it every so often on a free background timer to check that work is still moving."},
 
     "commands/harden-for-deploy": {"group": "harden", "summary": "Runs all eight harden steps in order and writes one report. Stops early on anything critical. Never deploys."},
     "commands/harden-secrets": {"group": "harden", "summary": "Step 1: looks for leaked passwords and API keys in the code and its git history."},

@@ -144,6 +144,8 @@ skills/shipit/doc-hygiene-sweep.py
 skills/shipit/hygiene-check.py
 skills/shipit/sysdoc-gate.py
 skills/shipit/sysdoc-staleness.py
+skills/stay-alert/SKILL.md
+skills/stay-alert/scripts/stay_alert.py
 skills/test-backfill/SKILL.md
 skills/ux-tournament/SKILL.md
 skills/ux-tournament/rubric-v2-evidence.md
