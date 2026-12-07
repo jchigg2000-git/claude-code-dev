@@ -1,0 +1,14 @@
+--- a/skills/stay-alert/SKILL.md	2026-12-07 13:50:52.297789160 +0000
++++ b/skills/stay-alert/SKILL.md	2026-12-07 13:50:52.345480532 +0000
+@@ -33,6 +33,11 @@
+    ```
+    python3 -I ~/.claude/skills/stay-alert/scripts/stay_alert.py start <UNTIL> --every <N> --name <job>
+    ```
++   Set the Bash call's `timeout` to at least N + 2 minutes in milliseconds (the limit is
++   7200000). In cloud and Agent SDK sessions a background command otherwise stops at the
++   default background limit (30 minutes unless `BASH_DEFAULT_BACKGROUND_TIMEOUT_MS` is set),
++   which ends a longer tick early with no `[stay-alert] tick` line. Apply the same `timeout`
++   on each re-arm.
+    Tell the user in one line: the deadline, N and why, and what you'll check.
+ 
+ ## 2. On each wake
