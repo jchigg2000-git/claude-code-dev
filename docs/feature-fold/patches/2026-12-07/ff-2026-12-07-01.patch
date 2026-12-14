@@ -1,0 +1,60 @@
+--- a/skills/fold-features/SKILL.md	2026-12-07 13:50:47.521841796 +0000
++++ b/skills/fold-features/SKILL.md	2026-12-07 13:50:47.523408924 +0000
+@@ -7,6 +7,7 @@
+ disable-model-invocation: true
+ argument-hint: "[--dry-run] [--only FIX,UPGRADE] [<report date>]"
+ allowed-tools: Bash(git:*), Bash(gh pr list:*), Bash(gh pr view:*), Bash(gh pr close:*), Bash(cp:*), Bash(mkdir:*), Bash(date:*), Bash(python3:*), Bash(node:*), Read, Edit, Write, Glob, Grep, AskUserQuestion, Skill
++background: false
+ ---
+ 
+ # Fold features
+--- a/skills/lead-keeper/SKILL.md	2026-12-07 13:50:47.528714723 +0000
++++ b/skills/lead-keeper/SKILL.md	2026-12-07 13:50:47.529973996 +0000
+@@ -3,6 +3,7 @@
+ description: Make this session the lead bookkeeper — the one place the owner talks to every build's @keeper (/build-status §8) from. It belongs to no build: it sees every build on this machine, relays the owner's messages to the project keepers and their replies back, passes bookkeeping lessons between keepers while keeping each build's own work inside that build, and gives keepers standing orders they may act on without asking their own main session. Fire on `/lead-keeper` or "lead keeper / lead bookkeeper / talk to the keepers / tell all the keepers …". Not for one build's page — that is /build-status.
+ argument-hint: "[roster | @<build>|@all <message> | <anything for the lead>]"
+ allowed-tools: Bash, Read, Edit, Write, ListAgents, SendMessage, AskUserQuestion
++background: false
+ ---
+ 
+ # /lead-keeper
+--- a/skills/build-status/SKILL.md	2026-12-07 13:50:47.535974368 +0000
++++ b/skills/build-status/SKILL.md	2026-12-07 13:50:47.537530241 +0000
+@@ -3,6 +3,7 @@
+ description: Generate and open a local, auto-refreshing HTML "build status" dashboard for whatever repo this is invoked in — a link to the running app (or its registered ports), narrative step list, git commit trail, detected quality-gate pills, a findings log, questions for the owner and a comment box with a priority — from a per-repo state file (.claude/build-status.json). A deterministic CLI (~/.build-status/bin/build-status) does every write, render and page-server job; this skill does the judgment — attaching to an existing dashboard, Bootstrap, gates, phase changes, and what to record. Asks you to confirm a derived step list instead of inventing one, never asks or opens anything when nobody is attending, works in any repo (Node, Rust, Go or none), and never commits. Fire on `/build-status` or "show me the build status / open the build dashboard."
+ argument-hint: "[--done <step>] [--next-phase <label>] [--finding <text>] [--note <text>] [--phase <text>] [--gates] [--init] [--open]"
+ allowed-tools: Bash, Read, Glob, Grep, AskUserQuestion, Agent, SendMessage
++background: false
+ ---
+ 
+ # /build-status
+--- a/skills/plain-walkthrough/SKILL.md	2026-12-07 13:50:47.543609101 +0000
++++ b/skills/plain-walkthrough/SKILL.md	2026-12-07 13:50:47.545467826 +0000
+@@ -3,6 +3,7 @@
+ description: Explain a complicated system to non-engineers as a plain-language walkthrough page — one real example followed step by step, one everyday comparison, a short glossary — sized S/M/L/XL (under 1,000 / 2,000 / 3,000 / 4,000 words). One self-contained HTML file, light and dark, gated by a checker for length, reading level and jargon. Fire on `/plain-walkthrough` or "explain this system in plain English / for a non-technical reader / so my boss can follow it". Not for shortening an existing page (`/plain-cut`), ratcheted scrollytelling journey pages (`/generate-journey-page`), or engineer-facing design docs (`/gen-sys-doc`).
+ argument-hint: "[repo-path | subsystem | topic] [--size S|M|L|XL] [--out <path>] [--for \"<reader>\"]"
+ allowed-tools: Read, Write, Edit, Glob, Grep, Bash, Agent, AskUserQuestion
++background: false
+ ---
+ 
+ # /plain-walkthrough
+--- a/skills/enrich-document/SKILL.md	2026-12-07 13:50:47.551028783 +0000
++++ b/skills/enrich-document/SKILL.md	2026-12-07 13:50:47.551244135 +0000
+@@ -14,6 +14,7 @@
+   links / make this document navigable."
+ argument-hint: "[path/to/document] [--format html|md|hybrid]"
+ allowed-tools: Read, Write, Edit, Glob, Grep, AskUserQuestion, WebSearch, WebFetch, Bash(python3:*), Bash(ls:*), Bash(file:*), Bash(open:*), Bash(wc:*)
++background: false
+ ---
+ 
+ # enrich-document
+--- a/commands/ask-me.md	2026-12-07 13:50:47.558104316 +0000
++++ b/commands/ask-me.md	2026-12-07 13:50:47.559578904 +0000
+@@ -2,6 +2,7 @@
+ description: Surface the open questions that are actually shaping or blocking the build path in THIS repo, and make me resolve them. Questions are derived from real repo state (ROADMAP/DECISIONS, TODO/FIXME/DEFER markers, in-flight branches, unratified assumptions in recent work) — never invented to fill a quota. Only load-bearing forks qualify: a different answer must change what gets built. Asks via AskUserQuestion chips with real, mutually exclusive options plus a Defer option whose consequence is stated. Caps at 3-4 per run, ranked by downstream unblocking. Answers land in DECISIONS.md as ratified; deferrals land somewhere a later session trips over them. Fire on `/ask-me` or "what do you need from me / what's blocking you / ask me your open questions."
+ argument-hint: "[--dry] [topic or path to scope to]"
+ allowed-tools: Bash(git:*), Bash(rg:*), Bash(date:*), Bash(ls:*), Bash(wc:*), Bash(find:*), Read, Glob, Grep, Edit, Write, AskUserQuestion, Task, Agent
++background: false
+ ---
+ 
+ # Ask me the questions that are actually load-bearing
