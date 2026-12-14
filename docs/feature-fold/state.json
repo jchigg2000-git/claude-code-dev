@@ -1,5 +1,5 @@
 {
-  "last_version_seen": "2.1.337",
+  "last_version_seen": "2.1.346",
   "applied_through": "2.1.316",
   "runs": [
     {
@@ -64,6 +64,14 @@
       "to": "2.1.337",
       "cards": 4,
       "patches": 2,
+      "pricing_pr": null
+    },
+    {
+      "date": "2026-12-14",
+      "from": "2.1.337",
+      "to": "2.1.346",
+      "cards": 3,
+      "patches": 1,
       "pricing_pr": null
     }
   ]

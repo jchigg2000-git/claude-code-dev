@@ -1,0 +1,15 @@
+diff --git a/commands/ask-me.md b/commands/ask-me.md
+index e697143..e5a63fa 100644
+--- a/commands/ask-me.md
++++ b/commands/ask-me.md
+@@ -107,7 +107,9 @@ One `AskUserQuestion` call, all questions in it. Contract per question:
+   Options must be genuinely mutually exclusive; two flavors of the same answer is one option.
+ - **`multiSelect: false`** unless the forks genuinely compose.
+ - Use `preview` only when the fork is a concrete artifact you'd want to compare side by side
+-  (two schema shapes, two API surfaces, two layouts). Never for preference questions.
++  (two schema shapes, two API surfaces, two layouts). Never for preference questions. The
++  terminal no longer shows previews (Claude Code 2.1.339), so the `description` must still carry
++  the difference that decides the fork; the preview is extra detail for the desktop and web apps.
+ 
+ **The Defer option — non-negotiable format.** Every question carries one, labeled `Defer`, and its
+ description states the *consequence*, concretely:
